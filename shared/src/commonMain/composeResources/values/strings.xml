@@ -669,6 +669,8 @@
     <string name="download_format_use_for_playback">Use selected format for playback</string>
     <!-- Translators: Supporting text for using the selected format for playback. -->
     <string name="download_format_use_for_playback_desc">Playback and transfers use the selected format. Lossy conversion can lower audio quality.</string>
+    <!-- Translators: App title displayed on the About screen for this fork edition. %1$s is the app name. -->
+    <string name="fork_edition_title">%1$s · MrMalware000 Edition</string>
     <!-- Translators: Option or section label for animated cover cache in the settings. -->
     <!-- Translators: Option or section label for max animated cover cache size in the settings. -->
     <!-- Translators: Imperative action label for clear animated cover cache in the settings. -->

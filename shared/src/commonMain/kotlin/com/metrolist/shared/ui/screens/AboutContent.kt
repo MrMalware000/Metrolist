@@ -221,6 +221,12 @@ object AboutContributors {
                 githubHandle = "Tryflle",
                 avatarShape = AboutAvatarShape.BURST,
             ),
+            AboutContributor(
+                name = "MrMalware000",
+                role = AboutContributorRole.ANDROID_DEVELOPMENT,
+                githubHandle = "MrMalware000",
+                avatarShape = AboutAvatarShape.BURST,
+            ),
         ).sortedBy { it.name.lowercase() }
 
     val all: List<AboutContributor> = listOf(lead) + leads + collaborators
@@ -242,7 +248,7 @@ val aboutCommunityLinks: List<AboutCommunityLink> =
     listOf(
         AboutCommunityLink(AboutCommunityLinkKind.DISCORD, "https://discord.com/invite/zrdbeRG2Mt"),
         AboutCommunityLink(AboutCommunityLinkKind.TELEGRAM, "https://t.me/metrolistapp"),
-        AboutCommunityLink(AboutCommunityLinkKind.REPOSITORY, "https://github.com/MetrolistGroup/Metrolist"),
+        AboutCommunityLink(AboutCommunityLinkKind.REPOSITORY, "https://github.com/MrMalware000/Metrolist"),
     )
 
 val aboutLicenseLink: AboutCommunityLink =
