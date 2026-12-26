@@ -814,12 +814,12 @@ class AudioCacheManager(
                     }
                 }
             }
-            val downloadIds = database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).mapTo(mutableSetOf()) { it.songId }
-            transferExports.pruneMissing(downloadIds)
             migrateSharedCacheWebm()
             migrateDownloadsToConfiguredLocation()
             storageLock.all {
                 listOf(KIND_CACHE, KIND_DOWNLOAD).forEach { sweepInternalAudio(it) }
+                val downloadIds = database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).mapTo(mutableSetOf()) { it.songId }
+                transferExports.pruneMissing(downloadIds)
                 pruneDownloadedArtwork()
             }
             // Fail the audit so the next startup retries the remaining legacy downloads.
@@ -1139,12 +1139,18 @@ class AudioCacheManager(
                 }
             }
         if (alreadyMigrated) {
-            val previousExportPath = transferExports.get(entry.songId)?.path
-            if (previousExportPath != null) {
+            // When switching back to AUTO mode, preserve existing export copies
+            // that were created under a different format setting.
+            val exportPath = transferExports.get(entry.songId)?.path
+            if (exportPath != null && exportPath != entry.filePath && !audioMissing(exportPath)) {
+                // Export copy exists and is still valid - keep it for now.
+                // It will be cleaned up when the download is explicitly deleted.
+            } else {
+                // No valid export copy - clean up stale records
                 withContext(NonCancellable) {
                     transferExports.remove(entry.songId)
-                    if (previousExportPath != entry.filePath && !deleteAudio(previousExportPath)) {
-                        Timber.tag(TAG).w("Could not remove previous exported audio songId=%s", entry.songId)
+                    if (exportPath != null && exportPath != entry.filePath && !deleteAudio(exportPath)) {
+                        Timber.tag(TAG).w("Could not remove stale exported audio songId=%s", entry.songId)
                     }
                 }
             }
