@@ -1097,12 +1097,13 @@ class AudioCacheManager(
                         entry.artist,
                         entry.album,
                     )
+                val previousExportPath = transferExports.get(entry.songId)?.path
                 val persisted = transferExports.put(entry.songId, publication)
                 if (!persisted) {
-                    if (exportPath != publication.path) deleteAudio(publication.path)
+                    if (publication.path != previousExportPath) deleteAudio(publication.path)
                     error("Could not persist download export index")
                 }
-                if (exportPath != publication.path && !deleteAudio(exportPath)) {
+                if (previousExportPath != null && previousExportPath != publication.path && !deleteAudio(previousExportPath)) {
                     Timber.tag(TAG).w("Could not remove previous exported audio songId=%s", entry.songId)
                 }
             }
@@ -1551,6 +1552,14 @@ class AudioCacheManager(
                             !deleteAudio(previousExportPath)
                         ) {
                             Timber.tag(TAG).w("Could not remove previous exported audio songId=%s", song.id)
+                        }
+                        // If export tracking failed, we need to roll back the DB update since the download
+                        // would be marked as complete but the export copy wouldn't be tracked.
+                        if (!indexUpdated && publication != null) {
+                            database.dao().deleteCachedAudio(song.id)
+                            database.dao().updateDownloadedInfo(song.id, false, null)
+                            Timber.tag(TAG).w("Could not persist download export index, rolled back DB entry songId=%s", song.id)
+                            error("Could not persist download export index")
                         }
                     }
                 }

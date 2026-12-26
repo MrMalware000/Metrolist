@@ -37,6 +37,7 @@ jobs:
             exit 1
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_STEP_SUMMARY"
           echo "Latest upstream release: $TAG"
 
       - name: Checkout custom branch
@@ -101,3 +102,4 @@ jobs:
     uses: ./.github/workflows/build-fork-apk.yml
     with:
       release-tag: ${{ needs.sync.outputs.release_tag }}
+    secrets: inherit
